@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import TodoItem from "@/app/_components/TodoItem";
-import { fetchTodos } from "@/api/todos";
 import { useQuery } from "@tanstack/react-query";
+import { fetchTodos } from "@/api/todos";
 
 export default function TodoList() {
   const {
-    data: todos,
+    data: todos = [],
     isPending,
     error,
   } = useQuery({
@@ -15,24 +13,27 @@ export default function TodoList() {
     queryFn: fetchTodos,
   });
 
-  if (isPending)
+  if (isPending) {
     return (
       <div className="container mx-auto px-4 py-8 text-center">로딩 중...</div>
     );
+  }
 
-  if (error)
+  if (error) {
     return (
       <div className="container mx-auto px-4 py-8 text-center text-red-500">
-        {error}
+        {String(error?.message || error)}
       </div>
     );
+  }
+
   return (
-    <div className="border">
-      {todos.length === 0 ? (
-        <div className="p-4 text-center">할 일이 없습니다.</div>
-      ) : (
-        todos.map((todo) => <TodoItem key={todo.id} todo={todo} />)
-      )}
-    </div>
+    <ul className="space-y-2">
+      {todos.map((t) => (
+        <li key={t.id} className="p-3 rounded border bg-white">
+          {t.title}
+        </li>
+      ))}
+    </ul>
   );
 }
