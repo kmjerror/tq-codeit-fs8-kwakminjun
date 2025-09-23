@@ -12,6 +12,7 @@ export default function CompletedPage() {
   } = useQuery({
     queryKey: ["todos"],
     queryFn: fetchTodos,
+    select: (todos) => (Array.isArray(todos) ? todos.filter(t => t.completed) : []),
   });
 
   if (isPending)
