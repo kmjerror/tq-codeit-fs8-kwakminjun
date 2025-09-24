@@ -16,6 +16,9 @@ export default function TodoDetailPage() {
     queryKey: ["todos", id],
     queryFn: () => fetchTodo(id),
     gcTime: 10 * 60 * 1000,
+    meta: {
+      name: "todos 상세",
+    },
   });
 
   if (isPending) {
@@ -25,11 +28,7 @@ export default function TodoDetailPage() {
   }
 
   if (error) {
-    return (
-      <div className="container mx-auto px-4 py-8 text-center text-red-500">
-        {error}
-      </div>
-    );
+    throw error;
   }
 
   return (

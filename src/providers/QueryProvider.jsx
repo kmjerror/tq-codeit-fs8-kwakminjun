@@ -9,10 +9,18 @@ import {
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 function makeQueryClient() {
-  const queryCache = new QueryCache();
+  const queryCache = new QueryCache({
+    onError: (error, query) => {
+      alert(
+        `오류 발생: ${query?.meta?.name || "알 수 없는 쿼리"} - ${
+          error?.message || error
+        }`
+      )
+    },
+  });
 
   return new QueryClient({
-    // queryCache,
+    queryCache,
     defaultOptions: {
       queries: {
         staleTime: 10 * 1000,
