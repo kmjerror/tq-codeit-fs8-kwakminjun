@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export default function TodoList() {
   const {
-    data: todos,
+    data: todos = [],
     isPending,
     error,
   } = useQuery({
@@ -28,8 +28,31 @@ export default function TodoList() {
 
   const toggleLikeMutation = useMutation({
     mutationFn: toggleTodoLike,
-    onSuccess: async () => {
+    onSuccess: async (payload) => {
       await queryClient.invalidateQueries({ queryKey: ["todos"] });
+
+      const previousTodos = queryClient.getQueryData(["todos"]);
+
+      queryClient.setQueryData(["todos"], (old) => {
+        if (!Array.isArray(old)) return old;
+        const targetId =
+          typeof payload === "object" && payload !== null ? payload.id : payload;
+        return old.map((t) =>
+          t.id === targetId ? { ...t, liked: !t.liked } : t
+        );
+      });
+
+      return { previousTodos };
+    },
+
+    onError: (_err, _payload, context) => {
+      if (context?.previousTodos) {
+        queryClient.setQueryData(["todos"], context.previousTodos);
+      }
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["todos"] });
     },
   });
 
